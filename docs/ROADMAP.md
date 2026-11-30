@@ -102,3 +102,15 @@ The original planning session referred to this branch name, but only `main` was 
 - Choose 10/25/50 rows per page; show result range and Previous/Next controls.
 - Reset page on filter/sort/page-size changes; clamp after deletions.
 - Clear all filters with one action. CSV export continues to include all users.
+
+## UMA-010 / UMA-011 — Bulk clear and selector spacing
+
+- Delete all users with explicit total-count confirmation, persisted empty state and filter reset.
+- Page-size label gap and inset dropdown arrow preserve visible keyboard focus.
+
+## UMA-012 — Select and delete users
+
+- Row checkboxes and a current-page header checkbox with mixed state.
+- Preserve selection across navigation/sorting; clear on filter changes and editing.
+- Confirm and delete selected IDs atomically, preserving unselected records and filters.
+- Show selected count, clear selection action and existing deletion notice; persist normally.
