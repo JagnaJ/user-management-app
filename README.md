@@ -2,7 +2,7 @@
 
 A React and TypeScript application for managing your own user list, with Redux Toolkit for local state.
 
-## Current status — UMA-010
+## Current status — UMA-012
 
 Create users with the Add user form and filter the local list by name, username, email, and phone. The app does not fetch demo records or require an API.
 
@@ -33,6 +33,12 @@ The user table is the default view. Use Add a user or Import CSV to expand one p
 ## Table navigation
 
 Click Name, Username, Email or Phone to toggle ascending/descending sorting across all filtered users. Sorting is case-insensitive and numeric-aware; stored user order is unchanged. Choose 10, 25 or 50 rows per page and navigate with Previous/Next. The range counter reflects filtered results; Clear filters resets all four filters. Filter, sort and page-size changes return to page one; deleting the last row on a page returns to the nearest available page. Navigation preferences reset on reload. CSV export still includes all users.
+
+## Select and delete multiple users
+
+Select rows using their checkboxes. The header checkbox toggles only the current page and shows a mixed state for a partial selection. Selected IDs persist across pages, sorting and page-size changes. Changing or clearing filters, adding/importing users, or starting an edit clears selection; selection is not saved on reload. A counter shows the total selected across pages; Clear selection resets it.
+
+Delete selected confirms the selected count (including other pages), then removes only those records through the existing persistence flow. Cancel preserves the selection and data. Filters and remaining records stay unchanged; pagination clamps if needed and focus returns to the table. Selection controls and bulk deletion are disabled while editing. No undo.
 
 ## Stack
 

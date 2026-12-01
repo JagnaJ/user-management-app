@@ -51,6 +51,10 @@ const userSlice = createSlice({
       if (Object.keys(validateUser(draft, others)).length > 0) return;
       state.users[index] = { id: action.payload.id, ...draft };
     },
+    deleteSelectedUsers: (state, action: PayloadAction<number[]>) => {
+      const ids = new Set(action.payload);
+      state.users = state.users.filter(user => !ids.has(user.id));
+    },
     deleteAllUsers: state => {
       state.users = [];
       state.filters = { name: '', username: '', email: '', phone: '' };
@@ -64,5 +68,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { setFilter, resetFilters, addUser, updateUser, deleteUser, deleteAllUsers, importUsers } = userSlice.actions;
+export const { setFilter, resetFilters, addUser, updateUser, deleteUser, deleteAllUsers, deleteSelectedUsers, importUsers } = userSlice.actions;
 export default userSlice.reducer;

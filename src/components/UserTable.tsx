@@ -4,11 +4,13 @@ import '../styles/UserTable.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../redux/store';
 import { User } from '../types';
-import { deleteUser, deleteAllUsers, setFilter, resetFilters } from '../redux/userSlice';
+import { deleteUser, deleteAllUsers, deleteSelectedUsers, setFilter, resetFilters } from '../redux/userSlice';
 import { Filters } from '../redux/userSlice';
 
-const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onAllDeleted: (count: number) => void }> = ({ onUpdated, onDeleted, onAllDeleted }) => {
+const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulkDeleted: (count: number) => void }> = ({ onUpdated, onDeleted, onBulkDeleted }) => {
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const pageCheckbox = useRef<HTMLInputElement>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sort, setSort] = useState<{ key: keyof Filters; direction: 'asc' | 'desc' } | null>(null);
@@ -29,7 +31,7 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onAllD
     if (!window.confirm(`Delete all ${count} ${count === 1 ? 'user' : 'users'}? This includes users hidden by filters and on other pages. This cannot be undone.`)) return;
     dispatch(deleteAllUsers());
     setPage(1);
-    onAllDeleted(count);
+    onBulkDeleted(count);
     table.current?.focus();
   };
 
@@ -62,6 +64,38 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onAllD
   const visibleUsers = sortedUsers.slice(start, start + pageSize);
   useEffect(() => { setPage(1); }, [filters, pageSize, sort]);
   useEffect(() => { setPage(previous => Math.min(previous, pages)); }, [pages]);
+  useEffect(() => { setSelectedIds([]); }, [filters]);
+  useEffect(() => {
+    setSelectedIds(previous => previous.filter(id => users.some(user => user.id === id)));
+  }, [users]);
+  const selected = new Set(selectedIds);
+  const selectedOnPage = visibleUsers.filter(user => selected.has(user.id)).length;
+  const allOnPageSelected = visibleUsers.length > 0 && selectedOnPage === visibleUsers.length;
+  useEffect(() => {
+    if (pageCheckbox.current) {
+      pageCheckbox.current.indeterminate = selectedOnPage > 0 && !allOnPageSelected;
+    }
+  }, [selectedOnPage, allOnPageSelected]);
+
+  const toggleUser = (id: number) => {
+    setSelectedIds(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]);
+  };
+  const togglePage = () => {
+    const pageIds = new Set(visibleUsers.map(user => user.id));
+    setSelectedIds(previous => allOnPageSelected
+      ? previous.filter(id => !pageIds.has(id))
+      : Array.from(new Set([...previous, ...Array.from(pageIds)])));
+  };
+  const handleDeleteSelected = () => {
+    const ids = users.filter(user => selected.has(user.id)).map(user => user.id);
+    if (!ids.length || editingId !== null) return;
+    if (!window.confirm(`Delete ${ids.length} selected ${ids.length === 1 ? 'user' : 'users'}? This includes selected users on other pages. This cannot be undone.`)) return;
+    dispatch(deleteSelectedUsers(ids));
+    setSelectedIds([]);
+    onBulkDeleted(ids.length);
+    table.current?.focus();
+  };
+
   const changeSort = (key: keyof Filters) => {
     setSort(previous => ({ key, direction: previous?.key === key && previous.direction === 'asc' ? 'desc' : 'asc' }));
   };
@@ -119,6 +153,11 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onAllD
           {[10, 25, 50].map(size => <option key={size} value={size}>{size}</option>)}
         </select></label>
       </div>
+      <div className="selection-controls" aria-label="Selection actions">
+        <span aria-live="polite">Selected: {selectedIds.length}</span>
+        <button type="button" disabled={!selectedIds.length || editingId !== null} onClick={() => setSelectedIds([])}>Clear selection</button>
+        <button type="button" className="delete-selected-users" disabled={!selectedIds.length || editingId !== null} onClick={handleDeleteSelected}>Delete selected</button>
+      </div>
       {editingUser && (
         <UserForm key={editingUser.id} user={editingUser}
           onSaved={() => { onUpdated(); closeEditor(); }}
@@ -128,6 +167,10 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onAllD
       <div className="table-scroll"><table ref={table} tabIndex={-1} aria-label="Users">
         <thead>
           <tr>
+            <th scope="col" className="selection-cell">
+              <input ref={pageCheckbox} type="checkbox" aria-label="Select all users on this page"
+                checked={allOnPageSelected} disabled={!visibleUsers.length || editingId !== null} onChange={togglePage} />
+            </th>
             {(['name', 'username', 'email', 'phone'] as const).map(key => (
               <th key={key} aria-sort={sort?.key === key ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'}>
                 <button type="button" className="sort-button" aria-label={`Sort by ${key}`} onClick={() => changeSort(key)}>
@@ -141,20 +184,22 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onAllD
         <tbody>
           {filteredUsers.length === 0 && (
             <tr>
-              <td colSpan={5}>
+              <td colSpan={6}>
                 {users.length === 0 ? "No users yet." : "No users match your filters."}
               </td>
             </tr>
           )}
           {visibleUsers.map(user => (
-            <tr key={user.id}>
+            <tr key={user.id} className={selected.has(user.id) ? 'selected-row' : undefined}>
+              <td className="selection-cell"><input type="checkbox" aria-label={`Select ${user.name} (${user.email})`}
+                checked={selected.has(user.id)} disabled={editingId !== null} onChange={() => toggleUser(user.id)} /></td>
               <td>{user.name}</td>
               <td>{user.username}</td>
               <td>{user.email}</td>
               <td>{user.phone}</td>
               <td>
                 <button type="button" aria-label={`Edit ${user.name}`} disabled={editingId !== null}
-                  onClick={() => { setEditingId(user.id); }}>
+                  onClick={() => { setSelectedIds([]); setEditingId(user.id); }}>
                   Edit
                 </button>
                 <button type="button" className="delete-user" aria-label={`Delete ${user.name}`}

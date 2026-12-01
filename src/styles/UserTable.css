@@ -32,3 +32,10 @@ tbody tr:hover { background: #f8faff; }
 .users-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
 .users-heading h2 { margin: 0; }
 .delete-all-users { color: #b42318; }
+
+.selection-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.delete-selected-users { color: #b42318; }
+.selection-cell { width: 48px; text-align: center; }
+.selection-cell input[type='checkbox'] { width: 16px; height: 16px; margin: 0; vertical-align: middle; cursor: pointer; }
+.selection-cell input:disabled { cursor: not-allowed; }
+.users-card tbody tr.selected-row { background: #edf2fc; }

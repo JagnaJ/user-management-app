@@ -1,5 +1,5 @@
 import { createAppStore } from './store';
-import { addUser, deleteUser, deleteAllUsers, setFilter, updateUser } from './userSlice';
+import { addUser, deleteSelectedUsers, deleteUser, deleteAllUsers, setFilter, updateUser } from './userSlice';
 import { STORAGE_KEY, storageInvalid, storageUnavailable } from './userStorage';
 
 const draft = { name: 'Jana', username: 'jana', email: 'jana@example.com', phone: '+48 123' };
@@ -78,4 +78,17 @@ test('bulk deletion persists an empty list across reloads', () => {
  store.dispatch(addUser({ ...draft, username: 'other', email: 'other@example.com' }));
  store.dispatch(deleteAllUsers());
  expect(createAppStore(() => storage).getState().users.users).toEqual([]);
+});
+
+test('selected deletion preserves other records and persists them across reloads', () => {
+ const storage = memoryStorage();
+ const store = createAppStore(() => storage);
+ store.dispatch(addUser(draft));
+ store.dispatch(addUser({ ...draft, username: 'other', email: 'other@example.com' }));
+ store.dispatch(setFilter({ key: 'name', value: 'Jana' }));
+ store.dispatch(deleteSelectedUsers([1, 1, 999]));
+ expect(store.getState().users.filters.name).toBe('Jana');
+ expect(createAppStore(() => storage).getState().users.users).toEqual([
+   { id: 2, ...draft, username: 'other', email: 'other@example.com' }
+ ]);
 });
