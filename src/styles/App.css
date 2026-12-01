@@ -42,4 +42,4 @@ select {
 }
 .delimiter-control { display: inline-flex; align-items: center; gap: 12px; }
 
-.import-card select { field-sizing: content; }
+.delimiter-control select { field-sizing: content; }
