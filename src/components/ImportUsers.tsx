@@ -70,7 +70,7 @@ const ImportUsers: React.FC<{ onImported: (count: number) => void }> = ({ onImpo
       <label htmlFor="import-file">CSV file</label>{' '}
       <input id="import-file" ref={input} type="file" accept=".csv,text/csv" aria-describedby="import-help" onChange={chooseFile} />
       <p><label><input type="checkbox" checked={fromExport} onChange={event => setFromExport(event.target.checked)} /> This file was exported by this app (remove protective apostrophes).</label></p>
-      {text !== null && <p><label>Delimiter{' '}<select value={delimiter} onChange={event => changeDelimiter(event.target.value)}>
+      {text !== null && <p><label className="delimiter-control">Delimiter<select value={delimiter} onChange={event => changeDelimiter(event.target.value)}>
         <option value=",">Comma</option><option value=";">Semicolon</option><option value={'\t'}>Tab</option>
       </select></label></p>}
       {table && <div style={{ overflowX: 'auto' }}>
