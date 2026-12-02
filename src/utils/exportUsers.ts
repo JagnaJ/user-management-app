@@ -16,13 +16,13 @@ export function usersToCsv(users: User[]): string {
   return '\uFEFF' + ['name,username,email,phone', ...rows].join('\r\n') + '\r\n';
 }
 
-export function downloadUsersCsv(users: User[]): void {
+export function downloadUsersCsv(users: User[], filename = 'users.csv'): void {
   const blob = new Blob([usersToCsv(users)], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   try {
     link.href = url;
-    link.download = 'users.csv';
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
   } finally {

@@ -114,3 +114,10 @@ The original planning session referred to this branch name, but only `main` was 
 - Preserve selection across navigation/sorting; clear on filter changes and editing.
 - Confirm and delete selected IDs atomically, preserving unselected records and filters.
 - Show selected count, clear selection action and existing deletion notice; persist normally.
+
+## UMA-014 — Export selected users
+
+- Download only selected users across pages as selected-users.csv, in stored order.
+- Reuse existing CSV serialization and spreadsheet protections.
+- Preserve selection and table state; disable with no selection or while editing.
+- Keep export-all behavior and handle download failures with retry.

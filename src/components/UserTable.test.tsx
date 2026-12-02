@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import UserTable from './UserTable';
 import reducer from '../redux/userSlice';
+import * as csvExport from '../utils/exportUsers';
 function setup(count = 26, onBulkDeleted = jest.fn()) {
  const users = Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `User ${i + 1}`, username: `u${i + 1}`, email: `u${i + 1}@example.com`, phone: `${i + 1}` }));
  const store = configureStore({ reducer: { users: reducer }, preloadedState: { users: { users, filters: { name: '', username: '', email: '', phone: '' } } } });
@@ -149,5 +150,38 @@ test('clears selection on filter changes and editing; preserves filters when del
  expect(screen.getByLabelText('Filter by name')).toHaveValue('User 15');
  expect(header).toBeDisabled();
  expect(screen.getByText('No users match your filters.')).toBeInTheDocument();
+ jest.restoreAllMocks();
+});
+
+test('exports only selected users across pages without changing the table or selection', () => {
+ const download = jest.spyOn(csvExport, 'downloadUsersCsv').mockImplementation(() => {});
+ const store = setup(15);
+ const before = store.getState();
+ expect(screen.getByRole('button', { name: 'Export selected (0)' })).toBeDisabled();
+ fireEvent.click(screen.getByRole('checkbox', { name: 'Select User 2 (u2@example.com)' }));
+ fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+ fireEvent.click(screen.getByRole('checkbox', { name: 'Select User 12 (u12@example.com)' }));
+ fireEvent.click(screen.getByRole('button', { name: 'Export selected (2)' }));
+ expect(download).toHaveBeenCalledWith([before.users.users[1], before.users.users[11]], 'selected-users.csv');
+ expect(store.getState()).toBe(before);
+ expect(screen.getByText('Selected: 2')).toBeInTheDocument();
+ expect(screen.getByText('Page 2 of 2')).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+ expect(screen.getByRole('button', { name: 'Export selected (0)' })).toBeDisabled();
+ jest.restoreAllMocks();
+});
+
+test('selected export reports download failure and supports retry', () => {
+ const download = jest.spyOn(csvExport, 'downloadUsersCsv').mockImplementationOnce(() => { throw new Error('Download failed'); }).mockImplementation(() => {});
+ setup(1);
+ fireEvent.click(screen.getByRole('checkbox', { name: 'Select User 1 (u1@example.com)' }));
+ fireEvent.click(screen.getByRole('button', { name: 'Export selected (1)' }));
+ expect(screen.getByRole('alert')).toHaveTextContent('Could not start the download. Please try again.');
+ expect(screen.getByText('Selected: 1')).toBeInTheDocument();
+ fireEvent.click(screen.getByRole('button', { name: 'Export selected (1)' }));
+ expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+ expect(download).toHaveBeenCalledTimes(2);
+ fireEvent.click(screen.getByRole('button', { name: 'Edit User 1' }));
+ expect(screen.getByRole('button', { name: 'Export selected (0)' })).toBeDisabled();
  jest.restoreAllMocks();
 });
