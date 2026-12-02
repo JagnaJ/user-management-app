@@ -2,7 +2,7 @@
 
 A React and TypeScript application for managing your own user list, with Redux Toolkit for local state.
 
-## Current status — UMA-012
+## Current status — UMA-014
 
 Create users with the Add user form and filter the local list by name, username, email, and phone. The app does not fetch demo records or require an API.
 
@@ -39,6 +39,8 @@ Click Name, Username, Email or Phone to toggle ascending/descending sorting acro
 Select rows using their checkboxes. The header checkbox toggles only the current page and shows a mixed state for a partial selection. Selected IDs persist across pages, sorting and page-size changes. Changing or clearing filters, adding/importing users, or starting an edit clears selection; selection is not saved on reload. A counter shows the total selected across pages; Clear selection resets it.
 
 Delete selected confirms the selected count (including other pages), then removes only those records through the existing persistence flow. Cancel preserves the selection and data. Filters and remaining records stay unchanged; pagination clamps if needed and focus returns to the table. Selection controls and bulk deletion are disabled while editing. No undo.
+
+**Export selected (N)** downloads `selected-users.csv` containing only checked users across all pages, in stored list order. It uses the same CSV escaping and spreadsheet protections as Export all users. Export preserves the list, filters, page and selection. The button is disabled with no selection or while editing; download errors allow retry. Export all users still downloads the entire list.
 
 ## Stack
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import UserForm from './UserForm';
+import ExportUsersButton from './ExportUsersButton';
 import '../styles/UserTable.css';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '../redux/store';
@@ -156,6 +157,7 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
       <div className="selection-controls" aria-label="Selection actions">
         <span aria-live="polite">Selected: {selectedIds.length}</span>
         <button type="button" disabled={!selectedIds.length || editingId !== null} onClick={() => setSelectedIds([])}>Clear selection</button>
+        <ExportUsersButton selectedUsers={users.filter(user => selected.has(user.id))} disabled={editingId !== null} />
         <button type="button" className="delete-selected-users" disabled={!selectedIds.length || editingId !== null} onClick={handleDeleteSelected}>Delete selected</button>
       </div>
       {editingUser && (
