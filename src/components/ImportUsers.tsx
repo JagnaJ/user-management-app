@@ -67,6 +67,10 @@ const ImportUsers: React.FC<{ onImported: (count: number) => void }> = ({ onImpo
     <section className="import-card" aria-labelledby="import-heading">
       <h2 id="import-heading">Import users</h2>
       <p id="import-help">Choose a UTF-8 CSV with a header row, then match its columns to name, username, email and phone. Column order does not matter. Up to 1 MB and 1,000 users. All fields are required. Duplicates block the entire import; existing users are never replaced.</p>
+      <div className="sample-download">
+        <a className="sample-download-link" href={`${process.env.PUBLIC_URL}/sample-users.csv`} download="sample-users.csv" aria-describedby="sample-help">Download sample CSV</a>
+        <p id="sample-help">Three fictional users to try importing. Sample usernames and emails must be unique in your list; importing the same sample again will be blocked. Leave “This file was exported by this app” unchecked for this sample.</p>
+      </div>
       <label htmlFor="import-file">CSV file</label>{' '}
       <input id="import-file" ref={input} type="file" accept=".csv,text/csv" aria-describedby="import-help" onChange={chooseFile} />
       <p><label><input type="checkbox" checked={fromExport} onChange={event => setFromExport(event.target.checked)} /> This file was exported by this app (remove protective apostrophes).</label></p>

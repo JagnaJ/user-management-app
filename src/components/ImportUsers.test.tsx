@@ -90,3 +90,36 @@ test('allows delimiter correction and blocks duplicate mappings', async () => {
   fireEvent.change(screen.getByLabelText('Map column 2: username'), { target: { value: 'name' } });
   expect(screen.getByRole('button', { name: 'Import users' })).toBeDisabled();
 });
+
+
+test('offers a sample without replacing an active import preview', async () => {
+  const { store, storage, onImported } = setup();
+  upload();
+  await screen.findByText('1 user ready to add. Table filters will be cleared.');
+  const link = screen.getByRole('link', { name: 'Download sample CSV' });
+  expect(link).toHaveAttribute('href', `${process.env.PUBLIC_URL}/sample-users.csv`);
+  expect(link).toHaveAttribute('download', 'sample-users.csv');
+  link.addEventListener('click', event => event.preventDefault());
+  fireEvent.click(link);
+  expect(screen.getByRole('table', { name: 'Import preview' })).toHaveTextContent('jana@example.com');
+  expect(store.getState().users.users).toHaveLength(0);
+  expect(storage.setItem).not.toHaveBeenCalled();
+  expect(onImported).not.toHaveBeenCalled();
+});
+
+test('imports the shipped sample and rejects a repeat without adding partial records', async () => {
+  const { readFileSync } = require('fs');
+  const sample = readFileSync(`${process.cwd()}/public/sample-users.csv`, 'utf8');
+  const { store, onImported } = setup();
+  upload(sample);
+  await screen.findByText('3 users ready to add. Table filters will be cleared.');
+  expect(screen.getByLabelText('Delimiter')).toHaveValue(',');
+  fireEvent.click(screen.getByRole('button', { name: 'Import users' }));
+  expect(store.getState().users.users).toHaveLength(3);
+  expect(store.getState().users.users[0]).toMatchObject({ name: 'Anna Example', username: 'sample_anna', email: 'sample.anna@example.com', phone: '+48 000 100 001' });
+  upload(sample);
+  await screen.findByRole('alert');
+  expect(screen.getByRole('button', { name: 'Import users' })).toBeDisabled();
+  expect(store.getState().users.users).toHaveLength(3);
+  expect(onImported).toHaveBeenCalledTimes(1);
+});
