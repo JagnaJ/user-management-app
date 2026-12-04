@@ -2,7 +2,7 @@
 
 A React and TypeScript application for managing your own user list, with Redux Toolkit for local state.
 
-## Current status — UMA-014
+## Current status — UMA-015
 
 Create users with the Add user form and filter the local list by name, username, email, and phone. The app does not fetch demo records or require an API.
 
@@ -25,6 +25,8 @@ The file uses comma delimiters, UTF-8 with a BOM, quoted fields, and CRLF record
 Comma, semicolon and tab delimiters are detected automatically and can be changed manually. Changing the delimiter resets suggested mappings. The file is checked before confirmation. All fields are required, emails must be valid, and username/email duplicates within the file or existing list block the entire import. Nothing is replaced or partially imported. Confirming appends all records with new local IDs, clears filters, and saves through the existing persistence flow. Cancel discards the preview. Storage warnings still apply if browser saving fails.
 
 For an unmodified file exported by this app, select **This file was exported by this app** to remove the protective apostrophe from phone numbers and formula-like fields. Leave it unchecked for other CSV files to preserve literal apostrophes. Do not use it on files that a spreadsheet has already transformed; the export format is not an unambiguous backup format.
+
+The import panel includes **Download sample CSV**, a comma-separated UTF-8 file with three fictional users. Leave the exported-file checkbox unchecked for this sample. Its usernames and emails must be unique in your list; importing it again is rejected by the normal duplicate checks. Downloading does not change users or an active import preview.
 
 ## Interface
 
