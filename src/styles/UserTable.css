@@ -23,6 +23,7 @@ tbody tr:hover { background: #f8faff; }
 .delete-all-users { color: #b42318; }
 
 .selection-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+.selection-help { flex-basis: 100%; margin: 0; }
 .delete-selected-users { color: #b42318; }
 .selection-cell { width: 48px; text-align: center; }
 .selection-cell input[type='checkbox'] { width: 16px; height: 16px; margin: 0; vertical-align: middle; cursor: pointer; }
