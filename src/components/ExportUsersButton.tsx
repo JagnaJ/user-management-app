@@ -4,14 +4,20 @@ import { User } from '../types';
 import { RootState } from '../redux/store';
 import { downloadUsersCsv } from '../utils/exportUsers';
 
-const ExportUsersButton: React.FC<{ selectedUsers?: User[]; disabled?: boolean }> = ({ selectedUsers, disabled = false }) => {
+type ExportUsersButtonProps = { disabled?: boolean } & (
+  | { selectedUsers?: User[]; filteredUsers?: never }
+  | { selectedUsers?: never; filteredUsers: User[] }
+);
+
+const ExportUsersButton: React.FC<ExportUsersButtonProps> = ({ selectedUsers, filteredUsers, disabled = false }) => {
   const allUsers = useSelector((state: RootState) => state.users.users);
-  const users = selectedUsers ?? allUsers;
+  const users = filteredUsers ?? selectedUsers ?? allUsers;
   const [error, setError] = useState('');
   const handleExport = () => {
     setError('');
     try {
-      if (selectedUsers) downloadUsersCsv(users, 'selected-users.csv');
+      if (filteredUsers) downloadUsersCsv(users, 'filtered-users.csv');
+      else if (selectedUsers) downloadUsersCsv(users, 'selected-users.csv');
       else downloadUsersCsv(users);
     } catch {
       setError('Could not start the download. Please try again.');
@@ -20,7 +26,7 @@ const ExportUsersButton: React.FC<{ selectedUsers?: User[]; disabled?: boolean }
   return (
     <div>
       <button type="button" disabled={disabled || users.length === 0} onClick={handleExport}>
-        {selectedUsers ? `Export selected (${users.length})` : 'Export all users (CSV)'}
+        {filteredUsers ? `Export filtered (${users.length})` : selectedUsers ? `Export selected (${users.length})` : 'Export all users (CSV)'}
       </button>
       {error && <p role="alert">{error}</p>}
     </div>
