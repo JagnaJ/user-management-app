@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createAppStore } from '../redux/store';
 import { addUser } from '../redux/userSlice';
@@ -12,8 +12,8 @@ function setup() {
   render(<Provider store={store}><ImportUsers onImported={onImported} /></Provider>);
   return { store, storage, onImported };
 }
-function upload(text = csv) {
-  fireEvent.change(screen.getByLabelText('CSV file'), { target: { files: [new File([text], 'users.csv', { type: 'text/csv' })] } });
+function upload(text = csv, filename = 'users.csv') {
+  fireEvent.change(screen.getByLabelText('CSV file'), { target: { files: [new File([text], filename, { type: 'text/csv' })] } });
 }
 test('previews without writes, confirms once and persists the batch', async () => {
   const { store, storage, onImported } = setup();
@@ -122,4 +122,60 @@ test('imports the shipped sample and rejects a repeat without adding partial rec
   expect(screen.getByRole('button', { name: 'Import users' })).toBeDisabled();
   expect(store.getState().users.users).toHaveLength(3);
   expect(onImported).toHaveBeenCalledTimes(1);
+});
+
+
+test('summarizes parsed records independently of mapping and field validation', async () => {
+  setup();
+  upload(csv + '\nBad,bad,invalid,123');
+  const summary = await screen.findByRole('region', { name: 'Import file summary' });
+  expect(summary).toHaveTextContent('File: users.csv');
+  expect(summary).toHaveTextContent('Selected delimiter: Comma');
+  expect(summary).toHaveTextContent('Parsed data records: 2 (header excluded).');
+  expect(screen.getByRole('button', { name: 'Import users' })).toBeDisabled();
+  expect(screen.queryByText(/ready to add/)).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Map column 1: name'), { target: { value: '' } });
+  expect(summary).toHaveTextContent('Parsed data records: 2');
+  expect(screen.queryByRole('table', { name: 'Import preview' })).not.toBeInTheDocument();
+});
+
+test('updates file details and delimiter, then clears on cancel or successful import', async () => {
+  setup(); upload();
+  await screen.findByRole('region', { name: 'Import file summary' });
+  upload('name;username;email;phone\nAnna;anna;anna@example.com;123', 'contacts.csv');
+  await screen.findByText('File: contacts.csv');
+  const summary = screen.getByRole('region', { name: 'Import file summary' });
+  expect(summary).toHaveTextContent('Selected delimiter: Semicolon');
+  expect(summary).toHaveTextContent('Parsed data records: 1');
+  expect(summary).not.toHaveTextContent('users.csv');
+  fireEvent.change(screen.getByLabelText('Delimiter'), { target: { value: ',' } });
+  expect(summary).toHaveTextContent('Selected delimiter: Comma');
+  expect(screen.getByRole('button', { name: 'Import users' })).toBeDisabled();
+  fireEvent.change(screen.getByLabelText('Delimiter'), { target: { value: ';' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel import' }));
+  expect(screen.queryByRole('region', { name: 'Import file summary' })).not.toBeInTheDocument();
+  upload();
+  await screen.findByText(/ready to add/);
+  fireEvent.click(screen.getByRole('button', { name: 'Import users' }));
+  expect(screen.queryByRole('region', { name: 'Import file summary' })).not.toBeInTheDocument();
+});
+
+test('counts records rather than physical lines and preserves the five-user preview', async () => {
+  setup();
+  const records = Array.from({ length: 6 }, (_, index) => `"User\n${index}",user${index},user${index}@example.com,123`);
+  upload('name,username,email,phone\n\n' + records.join('\n') + '\n\n');
+  await screen.findByText('6 users ready to add. Table filters will be cleared.');
+  expect(screen.getByRole('region', { name: 'Import file summary' })).toHaveTextContent('Parsed data records: 6');
+  expect(within(screen.getByRole('table', { name: 'Import preview' })).getAllByRole('row')).toHaveLength(6);
+});
+
+test('shows an unavailable count for malformed CSV without keeping the previous count', async () => {
+  setup(); upload();
+  await screen.findByText(/ready to add/);
+  upload('name,username,email,phone\n"unclosed', 'broken.csv');
+  await screen.findByText('File: broken.csv');
+  const summary = screen.getByRole('region', { name: 'Import file summary' });
+  expect(summary).toHaveTextContent('Parsed data records: unavailable.');
+  expect(summary).not.toHaveTextContent('Parsed data records: 1');
+  expect(screen.getByRole('button', { name: 'Import users' })).toBeDisabled();
 });

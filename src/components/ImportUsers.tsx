@@ -10,6 +10,7 @@ const ImportUsers: React.FC<{ onImported: (count: number) => void }> = ({ onImpo
   const store = useStore<RootState>();
   const dispatch = useDispatch<AppDispatch>();
   const [text, setText] = useState<string | null>(null);
+  const [filename, setFilename] = useState('');
   const [delimiter, setDelimiter] = useState(',');
   const [mapping, setMapping] = useState<ColumnMapping>([]);
   const [error, setError] = useState('');
@@ -20,13 +21,13 @@ const ImportUsers: React.FC<{ onImported: (count: number) => void }> = ({ onImpo
   useEffect(() => () => { reader.current?.abort(); }, []);
   const clear = () => {
     reader.current?.abort(); reader.current = null;
-    setText(null); setMapping([]); setFromExport(false); setError(''); setReading(false);
+    setText(null); setFilename(''); setMapping([]); setFromExport(false); setError(''); setReading(false);
     if (input.current) input.current.value = '';
   };
   const chooseFile = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     reader.current?.abort(); reader.current = null;
-    setText(null); setMapping([]); setFromExport(false); setError(''); setReading(false);
+    setText(null); setFilename(''); setMapping([]); setFromExport(false); setError(''); setReading(false);
     if (!file) return;
     if (file.size > MAX_CSV_BYTES) { setError('Choose a CSV file no larger than 1 MB.'); return; }
     const next = new FileReader(); reader.current = next; setReading(true);
@@ -34,7 +35,7 @@ const ImportUsers: React.FC<{ onImported: (count: number) => void }> = ({ onImpo
       if (reader.current !== next) return;
       const value = String(next.result ?? '');
       const separator = detectDelimiter(value);
-      setDelimiter(separator); setReading(false); setText(value);
+      setFilename(file.name); setDelimiter(separator); setReading(false); setText(value);
       try { setMapping(suggestMapping(readCsvTable(value, separator).header)); } catch { setMapping([]); }
     };
     next.onerror = () => {
@@ -77,6 +78,12 @@ const ImportUsers: React.FC<{ onImported: (count: number) => void }> = ({ onImpo
       {text !== null && <p><label className="delimiter-control">Delimiter<select value={delimiter} onChange={event => changeDelimiter(event.target.value)}>
         <option value=",">Comma</option><option value=";">Semicolon</option><option value={'\t'}>Tab</option>
       </select></label></p>}
+      {text !== null && <section aria-label="Import file summary">
+        <h3>File summary</h3>
+        <p style={{ overflowWrap: 'anywhere' }}>File: {filename}</p>
+        <p>Selected delimiter: {delimiter === ',' ? 'Comma' : delimiter === ';' ? 'Semicolon' : 'Tab'}</p>
+        <p>{table ? `Parsed data records: ${table.rows.length} (header excluded).` : 'Parsed data records: unavailable. Fix the CSV error or check the delimiter.'}</p>
+      </section>}
       {table && <div style={{ overflowX: 'auto' }}>
         <h3>Match columns</h3>
         <p>Check the suggested matches. Skip extra columns. Each required field must be matched once.</p>
