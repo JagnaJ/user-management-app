@@ -217,9 +217,13 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
       </table></div>
       <nav className="pagination" aria-label="User table pages">
         <p aria-live="polite">Showing {sortedUsers.length ? start + 1 : 0}–{Math.min(start + pageSize, sortedUsers.length)} of {sortedUsers.length}{sortedUsers.length !== users.length ? ` (filtered from ${users.length})` : ''}</p>
-        <div><button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button>
+        <div>
+          <button type="button" disabled={currentPage === 1} onClick={() => setPage(1)}>First</button>
+          <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button>
           <span>Page {currentPage} of {pages}</span>
-          <button type="button" disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>Next</button></div>
+          <button type="button" disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>Next</button>
+          <button type="button" disabled={currentPage === pages} onClick={() => setPage(pages)}>Last</button>
+        </div>
       </nav>
     </section>
   );
