@@ -229,3 +229,32 @@ test('filtered export handles no filters, editing, no matches and download retry
  expect(screen.getByRole('button', { name: 'Export filtered (0)' })).toBeDisabled();
  jest.restoreAllMocks();
 });
+
+test('jumps between the ends of sorted filtered results and keeps selection', () => {
+ setup(120);
+ fireEvent.change(screen.getByLabelText('Filter by name'), { target: { value: 'User 1' } });
+ const sort = screen.getByRole('button', { name: 'Sort by name' });
+ fireEvent.click(sort);
+ fireEvent.click(sort);
+ const first = screen.getByRole('button', { name: 'First' });
+ const last = screen.getByRole('button', { name: 'Last' });
+ expect(first).toBeDisabled();
+ fireEvent.click(screen.getByLabelText('Select User 120 (u120@example.com)'));
+ fireEvent.click(last);
+ expect(screen.getByText('Showing 31–32 of 32 (filtered from 120)')).toBeInTheDocument();
+ expect(screen.getByText('User 1')).toBeInTheDocument();
+ expect(last).toBeDisabled();
+ expect(screen.getByText('Selected: 1')).toBeInTheDocument();
+ fireEvent.click(first);
+ expect(screen.getByText('Page 1 of 4')).toBeInTheDocument();
+ expect(screen.getByLabelText('Select User 120 (u120@example.com)')).toBeChecked();
+ expect(sort.closest('th')).toHaveAttribute('aria-sort', 'descending');
+});
+
+test.each([0, 10])('disables all page controls for %i users', count => {
+ setup(count);
+ const nav = within(screen.getByRole('navigation', { name: 'User table pages' }));
+ for (const name of ['First', 'Previous', 'Next', 'Last']) {
+  expect(nav.getByRole('button', { name })).toBeDisabled();
+ }
+});
