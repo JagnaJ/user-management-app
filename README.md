@@ -69,7 +69,7 @@ npm run build
 
 Jest and React Testing Library cover creating, displaying, editing and deleting users, form validation, storage recovery and failed writes, filters, sorting, pagination and selection across pages. CSV tests cover mapping, duplicate rejection, previews, escaping and all three export modes.
 
-For browser checks, follow the [selected CSV export checklist](docs/EXPORT_CHECKLIST.md).
+For browser checks, follow the [selected CSV export checklist](docs/EXPORT_CHECKLIST.md) and the [keyboard accessibility checklist](docs/KEYBOARD_CHECKLIST.md).
 
 ## Roadmap
 
