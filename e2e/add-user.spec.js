@@ -10,8 +10,8 @@ test('add a user by keyboard and keep the record after reload', async ({ page })
 
   const form = page.getByRole('region', { name: 'Add user', exact: true });
   const name = form.getByLabel('Name', { exact: true });
-  await page.keyboard.press('Tab'); // Import CSV
-  await page.keyboard.press('Tab'); // Export is disabled on an empty list.
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await expect(name).toBeFocused();
   for (let step = 0; step < 4; step++) await page.keyboard.press('Tab');
   await expect(form.getByRole('button', { name: 'Add user' })).toBeFocused();
