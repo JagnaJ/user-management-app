@@ -1,0 +1,10 @@
+{
+  "name": "user-management-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test add-user.spec.js --output=node_modules/.playwright-results"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
