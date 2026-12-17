@@ -31,7 +31,7 @@ test('add a user by keyboard and keep the record after reload', async ({ page })
   }
   await expect(form.getByRole('button', { name: 'Add user' })).toBeFocused();
   await page.keyboard.press('Enter');
-  const email = page.getByRole('cell', { name: 'anna@example.com' });
+  const email = page.getByRole('cell', { name: 'anna@example.com', exact: true });
   await expect(email).toBeVisible();
   await expect(name).toBeFocused();
   await page.reload();
