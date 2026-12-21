@@ -8,6 +8,8 @@ import { User } from '../types';
 import { deleteUser, deleteAllUsers, deleteSelectedUsers, setFilter, resetFilters } from '../redux/userSlice';
 import { Filters } from '../redux/userSlice';
 
+const compactPhone = (value: string) => value.replace(/[\s()+.-]/g, '');
+
 const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulkDeleted: (count: number) => void }> = ({ onUpdated, onDeleted, onBulkDeleted }) => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -48,11 +50,15 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
     }
   };
 
+  const phoneQuery = compactPhone(filters.phone);
+  const searchByDigits = /^\d+$/.test(phoneQuery);
   const filteredUsers = users.filter(user =>
     (filters.name === '' || user.name.toLowerCase().includes(filters.name.toLowerCase())) &&
     (filters.username === '' || user.username.toLowerCase().includes(filters.username.toLowerCase())) &&
     (filters.email === '' || user.email.toLowerCase().includes(filters.email.toLowerCase())) &&
-    (filters.phone === '' || user.phone.toLowerCase().includes(filters.phone.toLowerCase()))
+    (searchByDigits
+      ? compactPhone(user.phone).includes(phoneQuery)
+      : user.phone.toLowerCase().includes(filters.phone.toLowerCase()))
   );
 
   const sortedUsers = sort ? [...filteredUsers].sort((a, b) => {
