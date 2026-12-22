@@ -50,10 +50,16 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
     }
   };
 
+  const nameParts = filters.name.toLowerCase().split(/\s+/).filter(Boolean);
+  const matchesName = (name: string) => {
+    if (!nameParts.length) return true;
+    const lowerName = name.toLowerCase();
+    return nameParts.every(part => lowerName.includes(part));
+  };
   const phoneQuery = compactPhone(filters.phone);
   const searchByDigits = /^\d+$/.test(phoneQuery);
   const filteredUsers = users.filter(user =>
-    (filters.name === '' || user.name.toLowerCase().includes(filters.name.toLowerCase())) &&
+    matchesName(user.name) &&
     (filters.username === '' || user.username.toLowerCase().includes(filters.username.toLowerCase())) &&
     (filters.email === '' || user.email.toLowerCase().includes(filters.email.toLowerCase())) &&
     (searchByDigits
