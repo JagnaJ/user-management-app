@@ -8,6 +8,13 @@ import { User } from '../types';
 import { deleteUser, deleteAllUsers, deleteSelectedUsers, setFilter, resetFilters } from '../redux/userSlice';
 import { Filters } from '../redux/userSlice';
 
+const polishLetters: Record<string, string> = {
+  ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z',
+};
+
+const normalizeName = (value: string) =>
+  value.normalize('NFC').toLowerCase().replace(/[ąćęłńóśźż]/g, letter => polishLetters[letter]);
+
 const compactPhone = (value: string) => value.replace(/[\s()+.-]/g, '');
 
 const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulkDeleted: (count: number) => void }> = ({ onUpdated, onDeleted, onBulkDeleted }) => {
@@ -50,11 +57,11 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
     }
   };
 
-  const nameParts = filters.name.toLowerCase().split(/\s+/).filter(Boolean);
+  const nameParts = normalizeName(filters.name).split(/\s+/).filter(Boolean);
   const matchesName = (name: string) => {
     if (!nameParts.length) return true;
-    const lowerName = name.toLowerCase();
-    return nameParts.every(part => lowerName.includes(part));
+    const normalizedName = normalizeName(name);
+    return nameParts.every(part => normalizedName.includes(part));
   };
   const phoneQuery = compactPhone(filters.phone);
   const searchByDigits = /^\d+$/.test(phoneQuery);
