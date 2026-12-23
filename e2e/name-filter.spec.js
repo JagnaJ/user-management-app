@@ -4,7 +4,7 @@ test('match every name fragment in any order alongside other filters', async ({ 
   await page.goto(process.env.APP_URL || 'http://localhost:3000');
   await page.getByRole('button', { name: 'Add a user' }).click();
   const add = page.getByRole('region', { name: 'Add user', exact: true });
-  for (const [name, login] of [['Anna Kowalska', 'anna'], ['Maria Kowalska', 'maria'], ['Anna Nowak', 'nowak']]) {
+  for (const [name, login] of [['Anna Kowalska', 'anna'], ['Maria Kowalska', 'maria'], ['Anna Nowak', 'nowak'], ['Łukasz Żółć', 'lukasz'], ['Lukasz Nowicki', 'luke']]) {
     await add.getByLabel('Name', { exact: true }).fill(name);
     await add.getByLabel('Username').fill(login + '_example');
     await add.getByLabel('Email').fill(login + '@example.com');
@@ -30,6 +30,13 @@ test('match every name fragment in any order alongside other filters', async ({ 
   await name.fill('now');
   await expect(page.getByText('No users match your filters.')).toBeVisible();
   await email.clear();
+  await name.fill('ZOLC luk');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Łukasz Żółć');
+  await name.fill('ŁUKASZ');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.getByRole('cell', { name: 'Lukasz Nowicki', exact: true })).toBeVisible();
+
   await name.fill('   ');
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(5);
 });
