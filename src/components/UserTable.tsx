@@ -57,6 +57,15 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
     }
   };
 
+  const handleFilterKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+    const { name, value } = event.currentTarget;
+    if (value && isFilterKey(name)) {
+      event.preventDefault();
+      dispatch(setFilter({ key: name, value: '' }));
+    }
+  };
+
   const nameParts = normalizeName(filters.name).split(/\s+/).filter(Boolean);
   const matchesName = (name: string) => {
     if (!nameParts.length) return true;
@@ -140,6 +149,9 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
           placeholder="Filter by name"
           value={filters.name}
           onChange={handleFilterChange}
+          onKeyDown={handleFilterKeyDown}
+          aria-keyshortcuts="Escape"
+          title="Press Escape to clear this filter"
         />
         <input
           type="text"
@@ -148,6 +160,9 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
           placeholder="Filter by username"
           value={filters.username}
           onChange={handleFilterChange}
+          onKeyDown={handleFilterKeyDown}
+          aria-keyshortcuts="Escape"
+          title="Press Escape to clear this filter"
         />
         <input
           type="text"
@@ -156,6 +171,9 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
           placeholder="Filter by email"
           value={filters.email}
           onChange={handleFilterChange}
+          onKeyDown={handleFilterKeyDown}
+          aria-keyshortcuts="Escape"
+          title="Press Escape to clear this filter"
         />
         <input
           type="text"
@@ -164,6 +182,9 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
           placeholder="Filter by phone"
           value={filters.phone}
           onChange={handleFilterChange}
+          onKeyDown={handleFilterKeyDown}
+          aria-keyshortcuts="Escape"
+          title="Press Escape to clear this filter"
         />
       </div>
 

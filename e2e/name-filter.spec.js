@@ -29,7 +29,17 @@ test('match every name fragment in any order alongside other filters', async ({ 
   await expect(rows).toContainText('Maria Kowalska');
   await name.fill('now');
   await expect(page.getByText('No users match your filters.')).toBeVisible();
-  await email.clear();
+  await name.press('Escape');
+  await expect(name).toBeFocused();
+  await expect(name).toHaveValue('');
+  await expect(email).toHaveValue('maria@');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Maria Kowalska');
+  await name.press('Escape');
+  await expect(email).toHaveValue('maria@');
+  await email.press('Escape');
+  await expect(email).toBeFocused();
+  await expect(rows).toHaveCount(5);
   await name.fill('ZOLC luk');
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText('Łukasz Żółć');
