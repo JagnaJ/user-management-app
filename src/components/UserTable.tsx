@@ -199,6 +199,15 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
       <div className="selection-controls" aria-label="Selection actions">
         <p className="selection-help">The header checkbox selects only this page. Your selection stays across pages. Changing or clearing filters clears your selection.</p>
         <span aria-live="polite">Selected: {selectedIds.length}</span>
+        {pages > 1 && (
+          <button
+            type="button"
+            disabled={editingId !== null || selectedIds.length === filteredUsers.length}
+            onClick={() => setSelectedIds(filteredUsers.map(user => user.id))}
+          >
+            Select all {filteredUsers.length} results
+          </button>
+        )}
         <button type="button" disabled={!selectedIds.length || editingId !== null} onClick={() => setSelectedIds([])}>Clear selection</button>
         <ExportUsersButton selectedUsers={users.filter(user => selected.has(user.id))} disabled={editingId !== null} />
         <button type="button" className="delete-selected-users" disabled={!selectedIds.length || editingId !== null} onClick={handleDeleteSelected}>Delete selected</button>
