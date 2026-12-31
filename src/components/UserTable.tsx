@@ -100,6 +100,9 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
   const selected = new Set(selectedIds);
   const selectedOnPage = visibleUsers.filter(user => selected.has(user.id)).length;
   const selectedElsewhere = selectedIds.length - selectedOnPage;
+  const selectionBreakdown = selectedElsewhere > 0
+    ? ` (${selectedOnPage} on this page, ${selectedElsewhere} on other pages)`
+    : '';
   const allOnPageSelected = visibleUsers.length > 0 && selectedOnPage === visibleUsers.length;
   useEffect(() => {
     if (pageCheckbox.current) {
@@ -119,7 +122,7 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
   const handleDeleteSelected = () => {
     const ids = users.filter(user => selected.has(user.id)).map(user => user.id);
     if (!ids.length || editingId !== null) return;
-    if (!window.confirm(`Delete ${ids.length} selected ${ids.length === 1 ? 'user' : 'users'}? This includes selected users on other pages. This cannot be undone.`)) return;
+    if (!window.confirm(`Delete ${ids.length} selected ${ids.length === 1 ? 'user' : 'users'}${selectionBreakdown}? This cannot be undone.`)) return;
     dispatch(deleteSelectedUsers(ids));
     setSelectedIds([]);
     onBulkDeleted(ids.length);
@@ -201,9 +204,7 @@ const UserTable: React.FC<{ onUpdated: () => void; onDeleted: () => void; onBulk
         <p className="selection-help">The header checkbox selects only this page. Your selection stays across pages. Changing or clearing filters clears your selection.</p>
         <span aria-live="polite" aria-atomic="true">
           <span>Selected: {selectedIds.length}</span>
-          {selectedElsewhere > 0 && (
-            <span> ({selectedOnPage} on this page, {selectedElsewhere} on other pages)</span>
-          )}
+          {selectionBreakdown && <span>{selectionBreakdown}</span>}
         </span>
         {pages > 1 && (
           <button
