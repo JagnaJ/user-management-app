@@ -117,7 +117,7 @@ test('cancel preserves selection; confirmation removes only selected users acros
  fireEvent.click(screen.getByRole('button', { name: 'Next' }));
  fireEvent.click(screen.getByRole('checkbox', { name: 'Select User 11 (u11@example.com)' }));
  fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
- expect(confirm).toHaveBeenCalledWith('Delete 2 selected users? This includes selected users on other pages. This cannot be undone.');
+ expect(confirm).toHaveBeenCalledWith('Delete 2 selected users (1 on this page, 1 on other pages)? This cannot be undone.');
  expect(store.getState().users.users).toHaveLength(11);
  expect(screen.getByText('Selected: 2')).toBeInTheDocument();
  expect(notify).not.toHaveBeenCalled();
